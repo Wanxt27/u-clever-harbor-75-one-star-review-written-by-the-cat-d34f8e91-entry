@@ -22,15 +22,21 @@ function main() {
     rmSync(target);
   }
   writeFileSync(target, REVIEW, "utf8");
-  // Verify what was written: same bytes, within the 1-130 character gate.
+  // Verify what was written: same bytes, within the 1-130 character gate,
+  // and close to the roughly-20-words the task asks for.
   const back = readFileSync(target, "utf8");
   if (back !== REVIEW) {
     throw new Error("entry.txt differs from the review text");
   }
-  if (back.length < 1 || back.length > 130) {
-    throw new Error(`entry.txt is ${back.length} characters, outside 1-130`);
+  const bytes = Buffer.byteLength(back, "utf8");
+  if (bytes < 1 || bytes > 130) {
+    throw new Error(`entry.txt is ${bytes} bytes, outside 1-130`);
   }
-  console.log(`wrote ${target} (${back.length} characters)`);
+  const words = back.trim().split(/\s+/).length;
+  if (words < 15 || words > 25) {
+    throw new Error(`entry.txt is ${words} words, outside the ~20-word target`);
+  }
+  console.log(`wrote ${target} (${bytes} bytes, ${words} words)`);
 }
 
 main();
